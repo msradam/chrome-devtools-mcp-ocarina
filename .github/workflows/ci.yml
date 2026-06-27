@@ -1,0 +1,18 @@
+name: web health
+on: [push, pull_request]
+
+jobs:
+  ocarina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: browser-actions/setup-chrome@v1
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go install github.com/msradam/ocarina@latest
+      - run: ocarina play rondos/smoke.yaml
+      - run: ocarina play rondos/health-check.yaml

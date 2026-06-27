@@ -1,0 +1,18 @@
+# Is the browser reachable and can it load a page? The liveness gate.
+server:
+  command: npx
+  args: [-y, "chrome-devtools-mcp@latest", --headless, --isolated]
+
+rondo:
+  - name: navigate to a page
+    tool: navigate_page
+    args:
+      url: "https://example.com"
+    expect:
+      contains: "Successfully navigated"
+
+  - name: the page is the one we expect
+    tool: take_snapshot
+    args: {}
+    expect:
+      contains: "Example Domain"

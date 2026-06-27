@@ -1,0 +1,39 @@
+# A synthetic health check for a web page: load it headless, then fail on any
+# console error or any failed network request. The kind of check that is
+# tedious to hand-wire in Playwright and has no home in a fixed Lighthouse run.
+keys:
+  url: "https://example.com"
+
+server:
+  command: npx
+  args: [-y, "chrome-devtools-mcp@latest", --headless, --isolated]
+
+rondo:
+  - name: load the page
+    tool: navigate_page
+    args:
+      url: "{{url}}"
+    expect:
+      contains: "Successfully navigated"
+
+  - name: the console is clean
+    tool: list_console_messages
+    args: {}
+    expect:
+      rule: "!output.contains('error') && !output.contains('Error')"
+      message: "the page logged a console error"
+
+  - name: no request failed
+    tool: list_network_requests
+    args: {}
+    expect:
+      contains: "[200]"
+      rule: "!output.contains('[404]') && !output.contains('[500]') && !output.contains('[403]')"
+      message: "a request returned a 4xx or 5xx status"
+
+  - name: the page rendered its title
+    tool: evaluate_script
+    args:
+      function: "() => document.title"
+    expect:
+      contains: "Example Domain"
