@@ -1,0 +1,24 @@
+# One reusable page check (rondos/motifs/page-check.yaml) run across several
+# pages by passing different params with with:. The fragment is written once.
+server:
+  command: npx
+  args: [-y, "chrome-devtools-mcp@latest", --headless, --isolated]
+
+rondo:
+  - name: example.com
+    motif: motifs/page-check.yaml
+    with:
+      url: "https://example.com"
+      expect_text: "Example Domain"
+
+  - name: example.org
+    motif: motifs/page-check.yaml
+    with:
+      url: "https://example.org"
+      expect_text: "Example Domain"
+
+  - name: example.net
+    motif: motifs/page-check.yaml
+    with:
+      url: "https://example.net"
+      expect_text: "Example Domain"

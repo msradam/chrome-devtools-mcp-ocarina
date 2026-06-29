@@ -1,0 +1,40 @@
+# A navigation flow with error handling. The block loads a page and verifies it.
+# If a step in the block fails, rescue captures diagnostics from the browser so
+# a failure leaves a trace. always dumps the console at the end as teardown,
+# whether the block passed or not.
+#
+# Happy path (example.com) passes and runs always. To see rescue fire, point it
+# at a failing page: ocarina play rondos/flow.yaml -e url=https://httpstat.us/500
+keys:
+  url: "https://example.com"
+
+server:
+  command: npx
+  args: [-y, "chrome-devtools-mcp@latest", --headless, --isolated]
+
+rondo:
+  - name: load and verify, capture diagnostics on failure
+    block:
+      - name: navigate
+        tool: navigate_page
+        args:
+          url: "{{url}}"
+        expect:
+          contains: "Successfully navigated"
+
+      - name: the expected content rendered
+        tool: take_snapshot
+        args: {}
+        expect:
+          contains: "Example Domain"
+    rescue:
+      - name: capture console messages
+        tool: list_console_messages
+        args: {}
+      - name: capture network requests
+        tool: list_network_requests
+        args: {}
+    always:
+      - name: final console dump
+        tool: list_console_messages
+        args: {}

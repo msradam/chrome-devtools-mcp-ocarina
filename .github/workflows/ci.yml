@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: stable
-      - run: go install github.com/msradam/ocarina@latest
+      - run: go install github.com/msradam/ocarina@v0.3.1
       - run: ocarina play rondos/smoke.yaml
       - run: ocarina play rondos/health-check.yaml
+      - run: ocarina play rondos/multi-page.yaml
+      - run: ocarina play rondos/flow.yaml

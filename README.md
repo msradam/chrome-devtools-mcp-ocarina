@@ -35,6 +35,41 @@ Or use the Makefile: `make smoke`, `make health`, `make test`.
 |---|---|
 | `rondos/smoke.yaml` | Chrome is reachable and loads a page. |
 | `rondos/health-check.yaml` | The page loads, the console has no errors, no request returned 4xx or 5xx, and the page rendered its title. |
+| `rondos/multi-page.yaml` | One reusable page check, run across three pages. |
+| `rondos/flow.yaml` | A navigation flow that captures diagnostics on failure and always dumps the console. |
+
+## Reuse one check across pages (motifs)
+
+A motif is a reusable, parameterized fragment. `rondos/motifs/page-check.yaml` loads a URL and asserts the rendered page contains some text. `rondos/multi-page.yaml` pulls it in once per page and passes the params with `with:`:
+
+```yaml
+rondo:
+  - name: example.com
+    motif: motifs/page-check.yaml
+    with:
+      url: "https://example.com"
+      expect_text: "Example Domain"
+  - name: example.org
+    motif: motifs/page-check.yaml
+    with:
+      url: "https://example.org"
+      expect_text: "Example Domain"
+```
+
+```bash
+ocarina play rondos/multi-page.yaml
+```
+
+## Error handling (block, rescue, always)
+
+`rondos/flow.yaml` wraps a navigation flow in `block`, captures console and network diagnostics in `rescue` if a step fails, and always dumps the console as teardown:
+
+```bash
+ocarina play rondos/flow.yaml                                  # happy path
+ocarina play rondos/flow.yaml -e url=https://httpstat.us/500   # rescue fires
+```
+
+The block stops at the first failed step, rescue runs only on failure, and always runs either way.
 
 ## Make it fail
 

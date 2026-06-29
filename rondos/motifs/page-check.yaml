@@ -1,0 +1,21 @@
+# A reusable page check: load a URL and assert the rendered page contains some
+# expected text. Pull it into any rondo with motif: and pass url and expect_text
+# via with:. A motif runs against the including rondo's server, and sees only
+# these keys: as defaults plus whatever with: overrides.
+keys:
+  url: "https://example.com"
+  expect_text: "Example Domain"
+
+rondo:
+  - name: load the page
+    tool: navigate_page
+    args:
+      url: "{{url}}"
+    expect:
+      contains: "Successfully navigated"
+
+  - name: the page rendered the expected content
+    tool: take_snapshot
+    args: {}
+    expect:
+      contains: "{{expect_text}}"
